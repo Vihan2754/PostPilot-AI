@@ -135,7 +135,7 @@ Two things must run: the **web app** and the **worker**. Without the worker, job
    ```
 2. **Redis.** Use a TCP Redis (not the REST-only kind). Railway's Redis plugin works well. Whatever you choose, set the eviction policy to `noeviction`, or BullMQ will warn and could lose jobs under memory pressure.
 3. **Web (Vercel).** Import the GitHub repo. Set `DATABASE_URL`, `REDIS_URL`, `GEMINI_API_KEY`, `AUTH_SECRET`, `AUTH_TRUST_HOST=true`. Build command is the default (`npm run build` runs `prisma generate`). AI routes set `maxDuration = 60`.
-4. **Worker (Railway, or any host that runs a long-lived container).** New service from the same repo, set variable `RAILWAY_DOCKERFILE_PATH=Dockerfile.worker`, and add `DATABASE_URL` and `REDIS_URL` (same values as the web app). No port or domain needed. Logs should show `[worker] listening on "publishing"`. (Render Background Workers and Fly.io also work; free web tiers that sleep do **not**, because the worker must stay awake to run scheduled jobs.)
+4. **Worker (Upstash, or any host that runs a long-lived container).** New service from the same repo, set variable `UPSTASH_DOCKERFILE_PATH=Dockerfile.worker`, and add `DATABASE_URL` and `REDIS_URL` (same values as the web app). No port or domain needed. Logs should show `[worker] listening on "publishing"`. (Render Background Workers and Fly.io also work; free web tiers that sleep do **not**, because the worker must stay awake to run scheduled jobs.)
 5. **Verify production**
    - `GET https://<your-app>/api/health` returns `{"database":"ok","redis":"ok"}`.
    - Sign in, create a post, approve, **Publish now**: it becomes *Published (simulated)*.
