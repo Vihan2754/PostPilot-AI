@@ -17,7 +17,7 @@ const axis = { stroke: C.muted, fontSize: 12, tickLine: false, axisLine: false }
 const when = (d: string | Date | null) => (d ? format(new Date(d), "d MMM, HH:mm") : "–");
 
 function Stat({ label, value, href, tone }: { label: string; value: number; href?: string; tone?: string }) {
-  const body = (<Card className="p-4 transition-colors hover:border-brand/50"><p className="text-xs text-muted">{label}</p><p className={`mt-1 text-2xl font-semibold ${tone ?? ""}`}>{value}</p></Card>);
+  const body = (<Card className="p-4 transition-colors hover:border-brand/50"><p className="min-h-8 text-xs text-muted">{label}</p><p className={`mt-1 text-2xl font-semibold ${tone ?? ""}`}>{value}</p></Card>);
   return href ? <Link href={href}>{body}</Link> : body;
 }
 function Panel({ title, children, empty }: { title: string; children: React.ReactNode; empty?: string }) {
