@@ -1,0 +1,35 @@
+# Default: only the infrastructure (Postgres + Redis). Run the app with `npm run dev` + `npm run worker:dev`.
+# Full stack in containers:  docker compose --profile app up --build
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: postpilot, POSTGRES_PASSWORD: postpilot, POSTGRES_DB: postpilot }
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U postpilot"], interval: 5s, timeout: 3s, retries: 10 }
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--maxmemory-policy", "noeviction"] # BullMQ requires noeviction
+    ports: ["6379:6379"]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 5s, timeout: 3s, retries: 10 }
+
+  web:
+    profiles: ["app"]
+    build: .
+    env_file: .env
+    environment: # inside Docker the hosts are the service names, not localhost
+      DATABASE_URL: postgresql://postpilot:postpilot@postgres:5432/postpilot
+      REDIS_URL: redis://redis:6379
+    ports: ["3000:3000"]
+    depends_on: { postgres: { condition: service_healthy }, redis: { condition: service_healthy } }
+  worker:
+    profiles: ["app"]
+    build: { context: ., dockerfile: Dockerfile.worker }
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://postpilot:postpilot@postgres:5432/postpilot
+      REDIS_URL: redis://redis:6379
+    restart: unless-stopped
+    depends_on: { web: { condition: service_started }, redis: { condition: service_healthy } } # web applies migrations first
+volumes:
+  pgdata:

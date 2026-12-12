@@ -1,0 +1,204 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  OWNER
+  MEMBER
+}
+
+enum Platform {
+  FACEBOOK
+  INSTAGRAM
+}
+
+enum ApprovalStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+}
+
+enum PublishingStatus {
+  QUEUED
+  SCHEDULED
+  PROCESSING
+  PUBLISHED
+  FAILED
+  CANCELLED
+}
+
+enum ContentType {
+  PRODUCT_PROMOTION
+  NEW_PRODUCT_ANNOUNCEMENT
+  EDUCATIONAL
+  BRAND_AWARENESS
+  SPECIAL_OFFER
+  EVENT_ANNOUNCEMENT
+  ENGAGEMENT
+  SEASONAL_CAMPAIGN
+}
+
+enum Tone {
+  PROFESSIONAL
+  FRIENDLY
+  CONVERSATIONAL
+  HUMOROUS
+  PROMOTIONAL
+  EDUCATIONAL
+  INSPIRATIONAL
+  PERSUASIVE
+}
+
+model User {
+  id           String            @id @default(cuid())
+  email        String            @unique
+  name         String
+  passwordHash String
+  role         Role              @default(OWNER)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  businesses   Business[]
+  approvals    ApprovalHistory[]
+}
+
+model Business {
+  id                String            @id @default(cuid())
+  userId            String
+  name              String
+  description       String
+  industry          String
+  websiteUrl        String?
+  targetAudience    String
+  brandVoice        String
+  language          String            @default("English")
+  productsServices  String[]
+  keyFacts          String[] // verified facts: the ONLY facts AI may state
+  brandGuidelines   String?
+  prohibitedPhrases String[]
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  user              User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  socialAccounts    SocialAccount[]
+  posts             Post[]
+  templates         ContentTemplate[]
+
+  @@index([userId])
+}
+
+model SocialAccount {
+  id          String   @id @default(cuid())
+  businessId  String
+  platform    Platform
+  displayName String
+  isMock      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  business    Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@unique([businessId, platform])
+}
+
+model Post {
+  id                   String            @id @default(cuid())
+  businessId           String
+  title                String
+  caption              String
+  hashtags             String[]
+  cta                  String
+  platforms            Platform[]
+  contentType          ContentType
+  tone                 Tone?
+  category             String?
+  imagePrompt          String?
+  qualityScore         Int?
+  warnings             Json              @default("[]") // unsupported-claim / quality warnings
+  warningsAcknowledged Boolean           @default(false)
+  approvalStatus       ApprovalStatus    @default(DRAFT)
+  scheduledAt          DateTime?
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+  business             Business          @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  versions             PostVersion[]
+  approvals            ApprovalHistory[]
+  jobs                 PublishingJob[]
+
+  @@index([businessId, approvalStatus])
+  @@index([businessId, createdAt])
+}
+
+model PostVersion {
+  id        String   @id @default(cuid())
+  postId    String
+  caption   String
+  hashtags  String[]
+  cta       String
+  reason    String // e.g. "ai_generated", "manual_edit", "shortened"
+  createdAt DateTime @default(now())
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@index([postId])
+}
+
+model ApprovalHistory {
+  id             String         @id @default(cuid())
+  postId         String
+  userId         String
+  action         String
+  previousStatus ApprovalStatus
+  newStatus      ApprovalStatus
+  comment        String?
+  createdAt      DateTime       @default(now())
+  post           Post           @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user           User           @relation(fields: [userId], references: [id])
+
+  @@index([postId])
+}
+
+model PublishingJob {
+  id               String           @id @default(cuid())
+  postId           String
+  platform         Platform
+  idempotencyKey   String           @unique // `${postId}:${platform}:${scheduledAtISO|now}`
+  status           PublishingStatus @default(QUEUED)
+  scheduledFor     DateTime?
+  startedAt        DateTime?
+  completedAt      DateTime?
+  attempts         Int              @default(0)
+  lastError        String?
+  providerResponse Json?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  post             Post             @relation(fields: [postId], references: [id], onDelete: Cascade)
+  logs             PublishingLog[]
+
+  @@index([postId])
+  @@index([status, scheduledFor])
+}
+
+model PublishingLog {
+  id        String        @id @default(cuid())
+  jobId     String
+  attempt   Int
+  success   Boolean
+  message   String
+  response  Json?
+  createdAt DateTime      @default(now())
+  job       PublishingJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@index([jobId])
+}
+
+model ContentTemplate {
+  id          String      @id @default(cuid())
+  businessId  String?
+  name        String
+  contentType ContentType
+  prompt      String
+  createdAt   DateTime    @default(now())
+  business    Business?   @relation(fields: [businessId], references: [id], onDelete: Cascade)
+}
