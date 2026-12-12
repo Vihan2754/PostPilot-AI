@@ -9,10 +9,11 @@ import { toast } from "sonner";
 import { registerSchema, loginSchema } from "@/lib/validation/schemas";
 import { api, ClientApiError } from "@/lib/utils/client-api";
 import { Button, Field, Input } from "@/components/ui/primitives";
+import { cn } from "@/lib/utils/cn";
 
 type Values = { name?: string; email: string; password: string };
 
-export function AuthForm({ mode }: { mode: "login" | "register" }) {
+export function AuthForm({ mode, className }: { mode: "login" | "register"; className?: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const { register, handleSubmit, formState: { errors } } = useForm<Values>({ resolver: zodResolver(mode === "register" ? registerSchema : loginSchema) as never });
@@ -32,7 +33,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+    <form onSubmit={handleSubmit(onSubmit)} className={cn("space-y-4", className)} noValidate>
       {mode === "register" && <Field label="Name" error={errors.name?.message}><Input autoComplete="name" {...register("name")} /></Field>}
       <Field label="Email" error={errors.email?.message}><Input type="email" autoComplete="email" {...register("email")} /></Field>
       <Field label="Password" error={errors.password?.message} hint={mode === "register" ? "At least 8 characters" : undefined}>
