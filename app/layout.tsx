@@ -6,7 +6,14 @@ import { QueryProvider } from "@/components/providers";
 import "./globals.css";
 
 const sans = Manrope({ subsets: ["latin"], variable: "--font-sans" });
-export const metadata: Metadata = { title: "PostPilot AI", description: "Write, review and schedule social posts that stay true to your business." };
+export const metadata: Metadata = {
+  title: "PostPilot AI",
+  description: "Write, review and schedule social posts that stay true to your business.",
+  icons: {
+    icon: "/images/postpilot-browser-icon.png",
+    apple: "/images/postpilot-browser-icon.png",
+  },
+};
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
