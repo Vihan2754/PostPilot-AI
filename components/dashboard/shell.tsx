@@ -40,7 +40,7 @@ export function Shell({ user, children }: { user: { name: string; email: string 
           </div>
         </div>
       </aside>
-      <main className="mx-auto w-full max-w-5xl p-5 md:p-8">{children}</main>
+      <main className="min-w-0 w-full p-3 md:p-5">{children}</main>
     </div>
   );
 }

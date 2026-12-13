@@ -17,7 +17,7 @@ const axis = { stroke: C.muted, fontSize: 12, tickLine: false, axisLine: false }
 const when = (d: string | Date | null) => (d ? format(new Date(d), "d MMM, HH:mm") : "–");
 
 function Stat({ label, value, href, tone }: { label: string; value: number; href?: string; tone?: string }) {
-  const body = (<Card className="p-4 transition-colors hover:border-brand/50"><p className="min-h-8 text-xs text-muted">{label}</p><p className={`mt-1 text-2xl font-semibold ${tone ?? ""}`}>{value}</p></Card>);
+  const body = (<Card className="p-4 text-center transition-colors hover:border-brand/50"><p className="min-h-8 text-xs text-muted">{label}</p><p className={`mt-1 text-2xl font-semibold ${tone ?? ""}`}>{value}</p></Card>);
   return href ? <Link href={href}>{body}</Link> : body;
 }
 function Panel({ title, children, empty }: { title: string; children: React.ReactNode; empty?: string }) {
@@ -65,7 +65,7 @@ export function DashboardView({ initialStats, initialActivity }: { initialStats:
         </Panel>
         <Panel title="Posts by status" empty={!hasPosts ? "No posts yet" : undefined}>
           <div className="h-52" role="img" aria-label="Posts by approval status">
-            <ResponsiveContainer><BarChart data={s.statusDistribution} layout="vertical" margin={{ left: 8 }}><XAxis type="number" allowDecimals={false} {...axis} /><YAxis type="category" dataKey="name" width={64} {...axis} /><Tooltip {...tip} /><Bar dataKey="value" name="Posts" fill={C.brand} radius={[0, 3, 3, 0]} /></BarChart></ResponsiveContainer>
+            <ResponsiveContainer><BarChart data={s.statusDistribution} layout="vertical" margin={{ left: 8 }}><XAxis type="number" allowDecimals={false} {...axis} /><YAxis type="category" dataKey="name" width={64} tick={{ ...axis, textAnchor: "start" }} tickMargin={64} /><Tooltip {...tip} /><Bar dataKey="value" name="Posts" fill={C.brand} radius={[0, 3, 3, 0]} /></BarChart></ResponsiveContainer>
           </div>
         </Panel>
         <Panel title="Posts by platform" empty={!hasPosts ? "No posts yet" : undefined}>
